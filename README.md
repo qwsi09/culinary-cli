@@ -156,37 +156,6 @@ python -m unittest discover tests -v
 Автор: **Билас Злата**  
 Группа: **ИТ-4**
 
-## Git и публикация
-
-После проверки проекта выполните команды в терминале из корневой папки. Для выполнения требования о ветках используйте две feature-ветки и слияние в `main`:
-
-```bash
-git init
-git branch -M main
-git add .gitignore README.md LICENSE requirements.txt pyproject.toml
-git commit -m "chore: initialize culinary CLI project"
-
-git checkout -b feature/refactoring
-git add src/
-git commit -m "refactor: split LR8 code into culinary modules"
-git add tests/
-git commit -m "test: add unit tests for factories and pipeline"
-git checkout main
-git merge --no-ff feature/refactoring -m "merge: integrate refactoring"
-
-git checkout -b feature/cli
-git add main.py src/culinarycli/cli.py
-git commit -m "feat: add command line interface"
-git add data/input.txt examples/
-git commit -m "chore: add sample ingredient data and demo"
-git checkout main
-git merge --no-ff feature/cli -m "merge: integrate CLI"
-
-git add README.md pyproject.toml
-git commit -m "docs: describe installation and CLI usage"
-
-git remote add origin https://github.com/USERNAME/culinary-cli.git
-git push -u origin main
 git push -u origin feature/refactoring
 git push -u origin feature/cli
 git log --graph --oneline --all
