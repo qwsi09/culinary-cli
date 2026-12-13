@@ -155,8 +155,18 @@ python -m unittest discover tests -v
 
 Автор: **Билас Злата**  
 Группа: **ИТ-4**
-git push -u origin feature/refactoring
-git push -u origin feature/cli
-git log --graph --oneline --all
-```
 
+## Git и GitHub
+
+Проект размещён на GitHub:
+
+https://github.com/qwsi09/culinary-cli
+
+Для контроля версий использовалась система Git.
+В процессе разработки применялись отдельные ветки:
+- main — основная ветка проекта;
+- feature/refactoring — рефакторинг и модульная структура;
+- feature/cli — разработка интерфейса командной строки.
+
+Изменения сохранялись отдельными коммитами и объединялись
+с основной веткой main.
