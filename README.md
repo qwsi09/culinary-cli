@@ -192,4 +192,3 @@ git push -u origin feature/cli
 git log --graph --oneline --all
 ```
 
-Создайте на GitHub **публичный** репозиторий `culinary-cli` и замените `USERNAME` на своё имя пользователя. Публикацию и push необходимо выполнить из своего GitHub-аккаунта.
