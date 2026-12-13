@@ -4,7 +4,7 @@
 
 ## 1. Вариант и предметная область
 
-Лабораторная работа 10, вариант **Closure_3** (на основе ЛР 8). Предметная область — ингредиенты и рецепты.
+Лабораторная работа 10, вариант **Closure_3** (на основе ЛР 8). Предметная область - ингредиенты и рецепты.
 
 ## 2. Формат входных данных
 
@@ -156,40 +156,17 @@ python -m unittest discover tests -v
 Автор: **Билас Злата**  
 Группа: **ИТ-4**
 
-## Git и публикация
+## Git и GitHub
 
-После проверки проекта выполните команды в терминале из корневой папки. Для выполнения требования о ветках используйте две feature-ветки и слияние в `main`:
+Проект размещён на GitHub:
 
-```bash
-git init
-git branch -M main
-git add .gitignore README.md LICENSE requirements.txt pyproject.toml
-git commit -m "chore: initialize culinary CLI project"
+https://github.com/qwsi09/culinary-cli
 
-git checkout -b feature/refactoring
-git add src/
-git commit -m "refactor: split LR8 code into culinary modules"
-git add tests/
-git commit -m "test: add unit tests for factories and pipeline"
-git checkout main
-git merge --no-ff feature/refactoring -m "merge: integrate refactoring"
+Для контроля версий использовалась система Git.
+В процессе разработки применялись отдельные ветки:
+- main — основная ветка проекта;
+- feature/refactoring — рефакторинг и модульная структура;
+- feature/cli — разработка интерфейса командной строки.
 
-git checkout -b feature/cli
-git add main.py src/culinarycli/cli.py
-git commit -m "feat: add command line interface"
-git add data/input.txt examples/
-git commit -m "chore: add sample ingredient data and demo"
-git checkout main
-git merge --no-ff feature/cli -m "merge: integrate CLI"
-
-git add README.md pyproject.toml
-git commit -m "docs: describe installation and CLI usage"
-
-git remote add origin https://github.com/USERNAME/culinary-cli.git
-git push -u origin main
-git push -u origin feature/refactoring
-git push -u origin feature/cli
-git log --graph --oneline --all
-```
-
-Создайте на GitHub **публичный** репозиторий `culinary-cli` и замените `USERNAME` на своё имя пользователя. Публикацию и push необходимо выполнить из своего GitHub-аккаунта.
+Изменения сохранялись отдельными коммитами и объединялись
+с основной веткой main.
