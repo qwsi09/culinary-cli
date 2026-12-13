@@ -155,7 +155,6 @@ python -m unittest discover tests -v
 
 Автор: **Билас Злата**  
 Группа: **ИТ-4**
-
 git push -u origin feature/refactoring
 git push -u origin feature/cli
 git log --graph --oneline --all
