@@ -4,7 +4,7 @@
 
 ## 1. Вариант и предметная область
 
-Лабораторная работа № 10, вариант **Closure_3** (на основе ЛР № 8). Предметная область — ингредиенты и рецепты.
+Лабораторная работа № 10, вариант **Closure_3** (на основе ЛР 8). Предметная область — ингредиенты и рецепты.
 
 ## 2. Формат входных данных
 
@@ -184,7 +184,7 @@ git merge --no-ff feature/cli -m "merge: integrate CLI"
 git add README.md pyproject.toml
 git commit -m "docs: describe installation and CLI usage"
 
-git remote add origin https://github.com/qwsi09/culinary-cli-lr11.git
+git remote add origin https://github.com/qwsi09/culinary-cli.git
 git push -u origin main
 git push -u origin feature/refactoring
 git push -u origin feature/cli
