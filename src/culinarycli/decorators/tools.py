@@ -1,50 +1,50 @@
-"""Декораторы логирования, подсчёта вызовов и повторного запуска."""
+"""Декораторы логирования, подсчёта вызовов и повторного запуска. """
 
 import functools
 from typing import Any, Callable, TypeVar
 
 
-F = TypeVar("F", bound=Callable[..., Any])
+F = TypeVar("F", bound=Callable[..., Any])   #F обозначает некоторую функцию с любыми аргументами и любым результатом. Чтобы подсказать инструментам проверки типов, что наши декораторы работают с функциями и возвращают функции.
 
 
-def log_calls(func: F) -> F:
+def log_calls(func: F) -> F:  #декоратор добавляет функции логирование. логирование - вывод инфы о том что делает прога
     """Печатает имя функции, аргументы и результат её вызова."""
 
-    @functools.wraps(func)
-    def wrapper(*args: Any, **kwargs: Any) -> Any:
-        print(f"[LOG] Вызов '{func.__name__}' с аргументами {args}")
-        result = func(*args, **kwargs)
-        print(f"[LOG] Результат: {result}")
-        return result
+    @functools.wraps(func)   #помогает сохранить информацию об исходной функции
+    def wrapper(*args: Any, **kwargs: Any) -> Any:    #создаем внутреннюю ф обертку
+        print(f"[LOG] Вызов '{func.__name__}' с аргументами {args}")   #Выводим информацию о вызове функции
+        result = func(*args, **kwargs)    #Здесь запускается исходная функция
+        print(f"[LOG] Результат: {result}")    #Выводим результат работы исходной функции
+        return result   #возврат исходной ф
 
-    return wrapper  # type: ignore[return-value]
+    return wrapper  #вовзрат внутренней ф
 
 
-def count_calls(func: F) -> F:
+def count_calls(func: F) -> F:   #считает, сколько раз была вызвана функция
     """Считает количество вызовов декорированной функции."""
 
-    @functools.wraps(func)
-    def wrapper(*args: Any, **kwargs: Any) -> Any:
-        wrapper.call_count += 1  # type: ignore[attr-defined]
-        return func(*args, **kwargs)
+    @functools.wraps(func)   #Сохраняем информацию об исходной функции - имя, документацию и другие
+    def wrapper(*args: Any, **kwargs: Any) -> Any:    #создаем ф обертку
+        wrapper.call_count += 1     #увеличивает счетчик вызовов на единицу
+        return func(*args, **kwargs)      #возврат результат исходной ф
 
-    wrapper.call_count = 0  # type: ignore[attr-defined]
-    return wrapper  # type: ignore[return-value]
+    wrapper.call_count = 0     #изнач атрибут равен 0
+    return wrapper      #возврат ф обертку
 
 
-def retry(times: int = 3) -> Callable[[F], F]:
+def retry(times: int = 3) -> Callable[[F], F]:   #используются сразу две ф обtртки и обработка исключений. retry возвращает декоратор, который принимает функцию типа F и возвращает функцию того же типа
     """Повторяет вызов функции при исключении, не более times раз."""
 
-    def decorator(func: F) -> F:
-        @functools.wraps(func)
-        def wrapper(*args: Any, **kwargs: Any) -> Any:
-            for attempt in range(times):
-                try:
-                    return func(*args, **kwargs)
+    def decorator(func: F) -> F:   #принимает функцию, которую нужно обернуть
+        @functools.wraps(func)        #Сохраняем информацию об исходной функции
+        def wrapper(*args: Any, **kwargs: Any) -> Any:     #создаем обертку. принимает любые аргументы и будет управлять повторными попытками выполнения исходной функции
+            for attempt in range(times):         #цикл, который повторяет попытку выполнения функции
+                try:        
+                    return func(*args, **kwargs)        #Пытаемся выполнить исходную функцию
                 except Exception:
-                    if attempt == times - 1:
-                        raise
+                    if attempt == times - 1:        #Проверяем, является ли текущая попытка последней
+                        raise    #Повторно вызывает последнюю возникшую ошибку
 
-        return wrapper  # type: ignore[return-value]
+        return wrapper     #возврат ф обертки
 
-    return decorator
+    return decorator      #возврат ф декоратор

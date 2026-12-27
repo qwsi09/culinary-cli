@@ -19,3 +19,5 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+#Настройки Python-пакета, его установки и запуска

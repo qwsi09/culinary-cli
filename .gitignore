@@ -12,3 +12,4 @@ dist/
 *.egg-info/
 data/output.txt
 data/app.log
+#Список файлов, которые Git не должен добавлять в репозиторий
