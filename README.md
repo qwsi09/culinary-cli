@@ -184,9 +184,55 @@ git merge --no-ff feature/cli -m "merge: integrate CLI"
 git add README.md pyproject.toml
 git commit -m "docs: describe installation and CLI usage"
 
-git remote add origin https://github.com/qwsi09/culinary-cli.git
+git remote add origin https://github.com/qwsi09/culinary-cli-lr11.git
 git push -u origin main
 git push -u origin feature/refactoring
 git push -u origin feature/cli
 git log --graph --oneline --all
 ```
+
+## 11. Логирование (ЛР 11)
+
+Логирование настраивается в модуле `src/culinarycli/logger.py` функцией `setup_logging()`.
+Сообщения одновременно выводятся в консоль и дописываются в `data/app.log` (режим `a`).
+
+Используются уровни:
+- `DEBUG` — подробные сведения о выполнении операций; отображаются в консоли только с `-v`.
+- `INFO` — обычные сообщения о запуске, обработке и результатах.
+- `WARNING` — предупреждения, например пустой входной файл или отсутствие операций.
+- `ERROR` — ошибки чтения и записи файлов.
+
+Пример запуска с подробными сообщениями:
+
+```bash
+python main.py -i data/input.txt --mode process --thickness 5 --sauce soy_sauce --temperature 180 --verbose
+```
+
+Журнал сохраняется в `data/app.log`. Файл не перезаписывается при новом запуске.
+
+## 12. Отладка (ЛР 11, Closure_3)
+
+Исправленный вариантный скрипт находится в `closure_3_fixed.py`. Для проверки через VS Code:
+1. Откройте `closure_3_fixed.py`.
+2. Установите точки останова в `create_slicer`, `create_marinator`, `create_heater`, `create_pipeline`, `Recipe.__init__`, `Recipe.__str__` и `CookingPipeline.process`.
+3. Запустите файл клавишей `F5`.
+4. Используйте `Step Over (F10)` и `Step Into (F11)`, просматривайте значения `ingredients`, `result`, `operations`, `history`, `current`.
+5. Убедитесь, что после исправлений возвращается список ингредиентов, а не число.
+
+В отчёте к ЛР 11 приведены проявления и исправления семи дефектов. При сдаче необходимо выполнить этот пошаговый проход в IDE и сделать скриншоты точек останова/переменных.
+
+## 13. Профилирование (ЛР 11)
+
+Скрипт измерений: `scripts/profile_project.py`. Запуск:
+
+```bash
+python scripts/profile_project.py
+```
+
+Для профилирования запуска программы напрямую:
+
+```bash
+python -m cProfile -s cumulative main.py -i data/input.txt --mode process --thickness 5 --sauce soy_sauce --temperature 180
+```
+
+Для измерения отдельных операций используется `timeit` внутри `scripts/profile_project.py`. Скрипт сравнивает режимы `process`, `analyze` и `stats` на наборе из 1000 ингредиентов.

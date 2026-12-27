@@ -1,10 +1,12 @@
 """CLI, файловый ввод-вывод и обработка ошибок Culinary CLI."""
 
 import argparse
-from datetime import datetime
 from pathlib import Path
 from typing import List, Optional, Sequence
 import sys
+import logging
+
+from culinarycli.logger import setup_logging
 
 from culinarycli import __version__
 from culinarycli.analyzers import Recipe
@@ -17,14 +19,9 @@ from culinarycli.pipeline import CookingPipeline
 
 
 def write_log(level: str, message: str, log_path: Path) -> None:
-    """Добавляет запись с временной меткой в журнал."""
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    try:
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        with log_path.open("a", encoding="utf-8") as log_file:
-            log_file.write(f"[{timestamp}] [{level}] {message}\n")
-    except OSError:
-        print("Предупреждение: не удалось записать журнал приложения.", file=sys.stderr)
+    """Записывает сообщение через настроенный модуль logging."""
+    logger = logging.getLogger("culinarycli")
+    logger.log(getattr(logging, level.upper(), logging.INFO), message)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -68,31 +65,31 @@ def load_data(input_path: Path, log_path: Path) -> tuple[Optional[List[str]], in
     """Загружает ингредиенты из TXT; возвращает данные и код ошибки."""
     if not input_path.exists():
         message = f"Входной файл не найден: {input_path}"
-        print(message, file=sys.stderr)
+        logging.getLogger("culinarycli").error(message)
         write_log("ERROR", message, log_path)
         return None, 1
     if not input_path.is_file():
         message = f"Указанный путь не является файлом: {input_path}"
-        print(message, file=sys.stderr)
+        logging.getLogger("culinarycli").error(message)
         write_log("ERROR", message, log_path)
         return None, 1
     try:
         content = input_path.read_text(encoding="utf-8")
     except PermissionError:
         message = f"Нет прав на чтение файла: {input_path}"
-        print(message, file=sys.stderr)
+        logging.getLogger("culinarycli").error(message)
         write_log("ERROR", message, log_path)
         return None, 1
     except (OSError, UnicodeError) as error:
         message = f"Не удалось прочитать файл {input_path}: {error}"
-        print(message, file=sys.stderr)
+        logging.getLogger("culinarycli").error(message)
         write_log("ERROR", message, log_path)
         return None, 3 if isinstance(error, UnicodeError) else 1
 
     ingredients = [line.strip() for line in content.splitlines() if line.strip()]
     if not content.strip():
         message = f"Входной файл пуст: {input_path}. Продолжаю с пустым списком."
-        print(f"Предупреждение: {message}")
+        logging.getLogger("culinarycli").warning(message)
         write_log("WARNING", message, log_path)
     else:
         write_log(
@@ -113,12 +110,12 @@ def save_data(ingredients: List[str], output_path: Path, log_path: Path) -> int:
         )
     except PermissionError:
         message = f"Нет прав на запись в файл: {output_path}"
-        print(message, file=sys.stderr)
+        logging.getLogger("culinarycli").error(message)
         write_log("ERROR", message, log_path)
         return 2
     except OSError as error:
         message = f"Ошибка записи файла {output_path}: {error}"
-        print(message, file=sys.stderr)
+        logging.getLogger("culinarycli").error(message)
         write_log("ERROR", message, log_path)
         return 2
     write_log("INFO", f"Результат сохранён: {output_path} ({len(ingredients)} ингредиентов)", log_path)
@@ -130,7 +127,7 @@ def mode_process(data: List[str], args: argparse.Namespace, log_path: Path) -> L
     operations = selected_operations(args)
     if not operations:
         message = "Фильтры не заданы — возвращаю исходные данные."
-        print(f"Предупреждение: {message}")
+        logging.getLogger("culinarycli").warning(message)
         write_log("WARNING", message, log_path)
         return data
     pipeline = CookingPipeline(operations)
@@ -145,7 +142,7 @@ def mode_analyze(data: List[str], args: argparse.Namespace, log_path: Path) -> L
     operations = selected_operations(args)
     if not operations:
         message = "Фильтры не заданы — возвращаю исходные данные."
-        print(f"Предупреждение: {message}")
+        logging.getLogger("culinarycli").warning(message)
         write_log("WARNING", message, log_path)
         return data
     recipe = Recipe(data)
@@ -153,10 +150,11 @@ def mode_analyze(data: List[str], args: argparse.Namespace, log_path: Path) -> L
         recipe(operation)
         write_log("INFO", f"Анализатор применил {operation.__name__}; размер: {len(recipe)}", log_path)
         if args.verbose:
-            print(f"Операция: {operation.__name__}; текущие ингредиенты: {recipe.ingredients}")
-    print(recipe)
-    print(f"Количество ингредиентов: {len(recipe)}")
-    print(f"История операций: {recipe.history()}")
+            logging.getLogger("culinarycli").debug("Операция: %s; текущие ингредиенты: %s", operation.__name__, recipe.ingredients)
+    logger = logging.getLogger("culinarycli")
+    logger.info("%s", recipe)
+    logger.info("Количество ингредиентов: %s", len(recipe))
+    logger.info("История операций: %s", recipe.history())
     return recipe.ingredients
 
 
@@ -166,11 +164,12 @@ def mode_stats(data: List[str]) -> None:
     unique_count = len(set(recipe.ingredients))
     duplicates = len(recipe) - unique_count
     unique_share = (unique_count / len(recipe) * 100) if len(recipe) else 0.0
-    print("Статистика ингредиентов:")
-    print(f"Всего ингредиентов: {len(recipe)}")
-    print(f"Уникальных ингредиентов: {unique_count}")
-    print(f"Повторяющихся записей: {duplicates}")
-    print(f"Доля уникальных: {unique_share:.1f}%")
+    logger = logging.getLogger("culinarycli")
+    logger.info("Статистика ингредиентов:")
+    logger.info("Всего ингредиентов: %s", len(recipe))
+    logger.info("Уникальных ингредиентов: %s", unique_count)
+    logger.info("Повторяющихся записей: %s", duplicates)
+    logger.info("Доля уникальных: %.1f%%", unique_share)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -178,6 +177,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     project_root = Path(__file__).resolve().parents[2]
     log_path = project_root / "data" / "app.log"
+    setup_logging(log_path, verbose=args.verbose)
     write_log("INFO", f"Запуск Culinary CLI версии {__version__}", log_path)
     write_log("INFO", f"Аргументы CLI: {vars(args)}", log_path)
 

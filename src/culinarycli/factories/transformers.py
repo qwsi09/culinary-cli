@@ -1,50 +1,49 @@
-"""Фабрики операций обработки ингредиентов. главная папка"""
+"""Фабрики операций обработки ингредиентов."""
 
-#импорт бибилтотеки
-from collections.abc import Callable, Iterable   
-from typing import List    
-
-
-IngredientList = List[str]   #создаем переменную со списком
-IngredientOperation = Callable[[IngredientList], IngredientList]    #переменная,которая принимает список ингредиентов и возвращает список ингредиентов»
+from collections.abc import Callable, Iterable
+from typing import List
 
 
-def create_slicer(thickness: int) -> IngredientOperation:    #создание нарезки
+IngredientList = List[str]
+IngredientOperation = Callable[[IngredientList], IngredientList]
+
+
+def create_slicer(thickness: int) -> IngredientOperation:
     """Создаёт функцию, добавляющую ингредиентам толщину нарезки."""
 
-    def slicer(ingredients: IngredientList) -> IngredientList:   #принимает список ингредиентов. как бы выполняет нарезку.
-        return [item + f"_sliced_{thickness}mm" for item in ingredients]   #возврат генератор списка - перебирает каждый ингредиент, добавляет к нему информацию о нарезке и помещает результат в новый список.
+    def slicer(ingredients: IngredientList) -> IngredientList:
+        return [item + f"_sliced_{thickness}mm" for item in ingredients]
 
-    return slicer    #возврат самой ф
+    return slicer
 
 
-def create_marinator(sauce: str) -> IngredientOperation:   #создание маринования
+def create_marinator(sauce: str) -> IngredientOperation:
     """Создаёт функцию, добавляющую ингредиентам название соуса."""
- 
-    def marinator(ingredients: IngredientList) -> IngredientList:   #Передаём название соуса/ получает список ингредиентов и возвращает обработанный список
-        return [item + f"_in_{sauce}" for item in ingredients]    #возврат нового списка с добавленным соусом, методом перебора
 
-    return marinator   #возврат самой ф
+    def marinator(ingredients: IngredientList) -> IngredientList:
+        return [item + f"_in_{sauce}" for item in ingredients]
+
+    return marinator
 
 
-def create_heater(temperature: int) -> IngredientOperation:    #создание нагрева
+def create_heater(temperature: int) -> IngredientOperation:
     """Создаёт функцию, добавляющую ингредиентам температуру нагрева."""
 
-    def heater(ingredients: IngredientList) -> IngredientList:     #принимает список ингредиентов
-        return [item + f"_heated_{temperature}C" for item in ingredients]    #вовзрат нового 
+    def heater(ingredients: IngredientList) -> IngredientList:
+        return [item + f"_heated_{temperature}C" for item in ingredients]
 
-    return heater    #возврат самой ф
+    return heater
 
 
-def create_pipeline(    #создание конвейера. объединяет несколько операций обработки ингредиентов в одну последовательность
+def create_pipeline(
     operations: Iterable[IngredientOperation],
 ) -> IngredientOperation:
     """Создаёт функцию-конвейер из последовательности операций."""
 
-    def pipeline(ingredients: IngredientList) -> IngredientList:    #получает список ингредиентов и должна последовательно обработать его всеми операциями.
-        result = ingredients    #создаем переменную. в неё записываем исходный список ингредиентов
-        for operation in operations:    #перебирает все операции из списка operations и записываем в переменную
-            result = operation(result)   
-        return result    #вовзрат результата
+    def pipeline(ingredients: IngredientList) -> IngredientList:
+        result = ingredients
+        for operation in operations:
+            result = operation(result)
+        return result
 
-    return pipeline    #вовзрат самой ф
+    return pipeline
